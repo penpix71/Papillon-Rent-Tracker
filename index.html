@@ -1,0 +1,1341 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#161D2E">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icons/icon-192.png">
+<link rel="apple-touch-icon" href="/icons/icon-192.png">
+<title>Rent Tracker</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--navy:#1E2A44;--band:#161D2E;--bg:#EEF1F5;--line:#D9DEE7;--ink:#1B1F2A;--muted:#5F6B7D;--field:#FFFBEA;--fieldline:#E6D27A;--blue:#1F4E9A;--red:#B42318;--green:#1E7B4A;--amber:#8A5A00}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+[hidden]{display:none!important}
+.top{background:var(--band);color:#fff;padding:12px max(16px,env(safe-area-inset-right)) 12px max(16px,env(safe-area-inset-left));display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand b{display:block;font-size:17px}
+.brand small{display:block;color:#C9D1E0;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:44vw}
+.seg{display:flex;background:#0E1424;border-radius:999px;padding:3px;flex:none}
+.seg button{border:0;background:none;color:#C9D1E0;font:inherit;font-size:13px;padding:7px 11px;border-radius:999px;cursor:pointer}
+.seg button[aria-pressed=true]{background:#fff;color:var(--navy);font-weight:700}
+main{max-width:640px;margin:0 auto;padding:14px max(16px,env(safe-area-inset-right)) calc(32px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.topbar{position:sticky;top:0;z-index:5;box-shadow:0 1px 0 #0E1424}
+.menu{display:flex;gap:4px;overflow-x:auto;background:var(--band);padding:0 max(10px,env(safe-area-inset-right)) 10px max(10px,env(safe-area-inset-left));scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.menu::-webkit-scrollbar{display:none}
+.menu:empty{display:none}
+.menu button{flex:none;border:0;background:none;font:inherit;font-size:14px;color:#C9D1E0;padding:8px 13px;min-height:40px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.menu button[aria-current=page]{background:#fff;color:var(--navy);font-weight:700}
+.menu .menu-sync{margin-left:auto;border:1px solid #3A4766;color:#fff}
+.notice{background:#FFF1C7;color:#5C3D00;padding:10px 16px;font-size:13px}
+.sec{font-size:15px;color:var(--navy);margin:20px 2px 8px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.card h3{margin:0 0 8px;font-size:15px;color:var(--navy)}
+.hero{background:var(--band);color:#fff;border-radius:14px;padding:18px;margin-bottom:12px}
+.hero small{color:#C9D1E0;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.big{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:4px}
+.big.owe{color:#FF9B93}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
+.kpi small{display:block;color:var(--muted);font-size:12px}
+.kpi b{display:block;font-size:17px;margin-top:2px;font-variant-numeric:tabular-nums}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row.end{justify-content:flex-end;margin-top:14px}
+.mt{margin-top:10px}
+.btn{position:relative;font:inherit;font-size:14px;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:10px 14px;min-height:44px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn.primary{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:600}
+.btn.danger{color:var(--red);border-color:#F1C5C1}
+.btn.small{min-height:36px;padding:6px 10px;font-size:13px}
+.btn.block{width:100%}
+.pill{display:inline-block;font-size:12px;padding:3px 9px;border-radius:999px;white-space:nowrap;background:#EEF1F5;color:var(--muted)}
+.pill.ok{background:#E3F4EA;color:var(--green)}
+.pill.bad{background:#FDE7E4;color:var(--red)}
+.pill.warn{background:#FFF1C7;color:var(--amber)}
+.rc{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;background:#fff}
+.rc-h{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.rc-h b{overflow-wrap:anywhere}
+.sub{color:var(--muted);font-size:13px}
+.rc .sub{margin:2px 0 8px}
+dl.g{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin:0}
+dl.g dt{color:var(--muted);font-size:13px}
+dl.g dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+dl.g .tot{font-weight:700;color:var(--navy)}
+.amt{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:4px}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.msgtext{white-space:pre-line;margin:8px 0;font-size:14px}
+.chg{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--line);padding:6px 0}
+.empty{background:#fff;border:1px dashed #B9C2D0;border-radius:12px;padding:18px;text-align:center;color:var(--muted)}
+.periodbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.periodbar label,.fl{display:block;font-size:13px;color:var(--muted)}
+.periodbar label{flex:1;min-width:130px}
+.fl{margin-bottom:10px}
+.fl span{display:block}
+select,input,textarea{font:inherit;font-size:16px;width:100%;padding:10px;border-radius:10px;border:1px solid var(--fieldline);background:var(--field);color:var(--blue);margin-top:4px}
+textarea{min-height:76px}
+.sr{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.wrap{overflow-x:auto}
+table.tb{width:100%;border-collapse:collapse;font-size:13px}
+table.tb th{background:var(--navy);color:#fff;text-align:left;padding:7px 6px;font-weight:600}
+table.tb td{padding:7px 6px;border-top:1px solid var(--line)}
+table.tb .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+table.tb tfoot th{background:var(--band)}
+table.tb tfoot .owe{color:#FF9B93}
+table.tb tfoot .cr{color:#86E3B0}
+.owe{color:var(--red)}
+.cr{color:var(--green)}
+.statement-head{background:var(--band);color:#fff;border-radius:14px;padding:16px;margin-bottom:12px}
+.statement-head h2{margin:2px 0 4px;font-size:20px}
+.kicker{color:#C9D1E0;font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+.statement-head .sub{color:#C9D1E0}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.facts div{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff}
+.facts span{display:block;color:var(--muted);font-size:11px;text-transform:uppercase}
+.facts strong{font-size:14px;font-variant-numeric:tabular-nums}
+.sign{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:30px}
+.sign .line{border-bottom:1px solid var(--ink);height:30px}
+.sign span{color:var(--muted);font-size:12px}
+.sheet-bg{position:fixed;inset:0;background:rgba(14,20,36,.45);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.sheet{background:#fff;width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:10px max(16px,env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));max-height:92vh;overflow:auto}
+.grip{width:40px;height:4px;background:#C9D1DC;border-radius:4px;margin:0 auto 10px}
+.sheet h3{margin:0 0 10px;color:var(--navy)}
+.err{color:var(--red);font-size:14px;margin:6px 0 0}
+.err:empty{display:none}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));background:var(--band);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:30;max-width:90vw;text-align:center}
+@media print{
+  .topbar,.noprint,.toast,#sheet,#notice{display:none!important}
+  body{background:#fff}
+  main{max-width:none;padding:0}
+  .statement-head,table.tb th,table.tb tfoot th,table.tb tfoot .owe{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .rc,.kpi,.facts div,tr{break-inside:avoid}
+  .wrap{overflow:visible}
+}
+
+.syncline{max-width:640px;margin:0 auto;padding:8px max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));font-size:12px;color:var(--muted)}
+.syncline:empty{display:none}
+.code{font:700 26px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.14em;text-align:center;background:var(--field);border:1px dashed var(--fieldline);border-radius:12px;padding:14px;margin:12px 0}
+
+</style>
+</head>
+<body>
+<div class="topbar">
+<header class="top">
+  <div class="brand">
+    <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="8" fill="#F5C542"/><path d="M7 14 15 7l8 7v9H7z" fill="#1E2A44"/><rect x="13" y="17" width="4" height="6" fill="#F5C542"/></svg>
+    <div><b>Rent Tracker</b><small id="sub"></small></div>
+  </div>
+  <div class="seg" hidden>
+    <button type="button" data-act="role" data-role="landlord" aria-pressed="true">Landlord</button>
+    <button type="button" data-act="role" data-role="tenant" aria-pressed="false">Tenant</button>
+  </div>
+</header>
+<nav class="menu" id="tabs" aria-label="Main menu"></nav>
+</div>
+<div class="notice" id="notice" hidden></div>
+<div class="syncline" id="syncline"></div>
+<main id="app"></main>
+<div class="sheet-bg" id="sheet" hidden><div class="sheet" id="sheetBox" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" role="status" hidden></div>
+<script>
+(function () {
+'use strict';
+var KEY = 'rentTracker.v1';
+var DAY = 86400000;
+var COUNTED = ['posted', 'awaiting_check', 'verified', 'disputed', 'not_verified'];
+var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+var STATUS = {
+  submitted: ['Awaiting your approval', 'warn'],
+  rejected: ['Rejected', 'bad'],
+  posted: ['Posted', 'ok'],
+  verified: ['Verified by tenant', 'ok'],
+  disputed: ['Disputed', 'bad'],
+  not_verified: ['Not verified by tenant', 'bad']
+};
+var TARGETS = { submitted: ['landlord'], verified: ['landlord'], disputed: ['landlord'], rejected: ['tenant'], reminder: ['tenant'] };
+var storeOK = true;
+var data = load();
+
+// ---- Storage (this device only) ----
+function blank() {
+  return { landlord: { id: 'landlord', name: '', phone: '', email: '', _t: 0 }, houses: [], tenants: [], tenancies: [], charges: [], payments: [], messages: [] };
+}
+// Every change is stamped with a time so that devices can keep the newer version of each record.
+var lastT = 0;
+function touch(rec) { lastT = Math.max(Date.now(), lastT + 1); rec._t = lastT; return rec; }
+function addRec(coll, rec) { touch(rec); data[coll].push(rec); return rec; }
+function live(list) { return list.filter(function (x) { return !x.deleted; }); }
+function touchAll() {
+  ['houses', 'tenants', 'tenancies', 'charges', 'payments', 'messages'].forEach(function (c) { data[c].forEach(touch); });
+  touch(data.landlord);
+}
+function load() {
+  try {
+    var raw = localStorage.getItem(KEY);
+    if (raw) return Object.assign(blank(), JSON.parse(raw));
+  } catch (e) { storeOK = false; }
+  return blank();
+}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { storeOK = false; }
+}
+// Records saved before accounts existed have no change time; give them one so they can sync.
+function stampMissing(d) {
+  ['houses', 'tenants', 'tenancies', 'charges', 'payments', 'messages'].forEach(function (c) { (d[c] || []).forEach(function (r) { if (!r._t) touch(r); }); });
+  if (!d.landlord._t && d.landlord.name) touch(d.landlord); // a blank landlord is stamped later, so the account's details can still arrive
+}
+
+// ---- Dates and numbers. Money is whole UGX; dates YYYY-MM-DD; months YYYY-MM ----
+function today() {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Kampala', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+}
+function nowIso() { return new Date().toISOString(); }
+function pad2(n) { return String(n).padStart(2, '0'); }
+function ymOf(d) { return String(d || '').slice(0, 7); }
+function addMonths(ym, n) {
+  var a = ym.split('-'), t = (+a[0]) * 12 + (+a[1] - 1) + n;
+  return Math.floor(t / 12) + '-' + pad2(t % 12 + 1);
+}
+function monthRange(a, b) {
+  var out = [];
+  if (!a || !b) return out;
+  for (var m = a; m <= b && out.length < 1200; m = addMonths(m, 1)) out.push(m);
+  return out;
+}
+function scopeMonths(year, month) {
+  if (month) return [year + '-' + pad2(month)];
+  var out = [];
+  for (var i = 1; i <= 12; i++) out.push(year + '-' + pad2(i));
+  return out;
+}
+function mLabel(m) { var a = m.split('-'); return MON[+a[1] - 1] + ' ' + a[0]; }
+function dLabel(d) { if (!d) return '–'; var a = d.split('-'); return (+a[2]) + ' ' + MON[+a[1] - 1] + ' ' + a[0]; }
+function validDate(s) { return /^\d{4}-\d{2}-\d{2}$/.test(s || '') && s <= today(); }
+function validMonth(s) { return /^\d{4}-\d{2}$/.test(s || ''); }
+function money(s) { return parseInt(String(s == null ? '' : s).replace(/[^0-9]/g, ''), 10); }
+function fmt(n) { n = Math.round(+n || 0); return (n < 0 ? '-' : '') + String(Math.abs(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+function dash(n) { return n ? fmt(n) : '–'; }
+function T(s) { return String(s == null ? '' : s).trim(); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+function sum(list, key) { return list.reduce(function (s, x) { return s + (+x[key] || 0); }, 0); }
+function dayCount(iso) { return iso ? Math.floor((Date.now() - Date.parse(iso)) / DAY) : 0; }
+function byId(list, id) { return list.find(function (x) { return x.id === id; }) || null; }
+function tenancyById(id) { return byId(data.tenancies, id); }
+function tenantById(id) { return byId(data.tenants, id); }
+function houseById(id) { return byId(data.houses, id); }
+function payById(id) { return byId(data.payments, id); }
+function tenantName(t) { var tn = tenantById(t.tenantId); return tn ? tn.name : 'Tenant'; }
+function unitOf(t) { var h = houseById(t.houseId); return [t.unit, h ? h.name : ''].filter(Boolean).join(' · '); }
+function byDateDesc(a, b) { if (a.paidOn !== b.paidOn) return a.paidOn < b.paidOn ? 1 : -1; return a.postedAt < b.postedAt ? 1 : -1; }
+
+// ---- Ledger rules (same as the cloud app and the workbook) ----
+function counted(p) { return p.kind === 'reversal' || COUNTED.indexOf(p.status) >= 0; }
+function canReverse(p) { return p.kind === 'payment' && COUNTED.indexOf(p.status) >= 0 && !p.reversedBy; }
+function series(t, asAt) {
+  var out = [], last = ymOf(asAt);
+  if (!t.trackingFrom || t.trackingFrom > last) return out;
+  var bal = +t.opening || 0, rs = ymOf(t.start), re = t.end ? ymOf(t.end) : null;
+  monthRange(t.trackingFrom, last).forEach(function (m) {
+    var rent = (rs <= m && (!re || m <= re)) ? (+t.rent || 0) : 0;
+    var charges = sum(live(data.charges).filter(function (c) { return c.tenancyId === t.id && c.month === m; }), 'amount');
+    var paid = sum(data.payments.filter(function (p) {
+      return p.tenancyId === t.id && counted(p) && ymOf(p.paidOn) === m && p.paidOn <= asAt;
+    }), 'amount');
+    var due = rent + charges;
+    bal += due - paid;
+    out.push({ m: m, rent: rent, charges: charges, due: due, paid: paid, balance: bal });
+  });
+  return out;
+}
+function closingAt(t, asAt) { var s = series(t, asAt); return s.length ? s[s.length - 1].balance : (+t.opening || 0); }
+function ledger(year, month, asAt, list) {
+  var months = scopeMonths(year, month);
+  return (list || data.tenancies).map(function (t) {
+    var full = series(t, asAt), rows = [];
+    full.forEach(function (r, i) {
+      if (months.indexOf(r.m) >= 0) rows.push(Object.assign({}, r, { opening: i ? full[i - 1].balance : (+t.opening || 0) }));
+    });
+    return { t: t, rows: rows };
+  }).filter(function (b) { return b.rows.length; });
+}
+function totals(rows) {
+  return {
+    opening: rows.length ? rows[0].opening : 0, rent: sum(rows, 'rent'), charges: sum(rows, 'charges'),
+    due: sum(rows, 'due'), paid: sum(rows, 'paid'), closing: rows.length ? rows[rows.length - 1].balance : 0
+  };
+}
+
+// ---- Payment status ----
+function statusInfo(p) {
+  if (p.kind === 'reversal') return ['Reversal', ''];
+  if (p.reversedBy) return ['Reversed', ''];
+  if (p.status === 'awaiting_check') return ['Tenant to verify, day ' + Math.min(dayCount(p.postedAt) + 1, 7) + ' of 7', 'warn'];
+  return STATUS[p.status] || [p.status, ''];
+}
+function methodLabel(p) { return p.method === 'mobile_money' ? 'Mobile money' : 'Cash'; }
+function refTaken(method, ref) {
+  return !!ref && data.payments.some(function (p) {
+    return p.kind === 'payment' && p.method === method && p.reference === ref && p.status !== 'rejected';
+  });
+}
+
+// ---- Payment actions ----
+function addCash(tid, amount, paidOn, covers, reference, note) {
+  var p = addRec('payments', { id: uid(), kind: 'payment', tenancyId: tid, amount: amount, paidOn: paidOn, method: 'cash', reference: reference, covers: covers, note: note, status: 'awaiting_check', postedAt: nowIso(), r3: false, r6: false });
+  notify('cash_posted', p);
+}
+function submitMobile(tid, amount, paidOn, reference, covers, note) {
+  var p = addRec('payments', { id: uid(), kind: 'payment', tenancyId: tid, amount: amount, paidOn: paidOn, method: 'mobile_money', reference: reference, covers: covers, note: note, status: 'submitted', submittedAt: nowIso() });
+  notify('submitted', p);
+}
+function approvePayment(p, amount, paidOn) {
+  p.amount = amount; p.paidOn = paidOn; p.status = 'posted'; p.postedAt = nowIso(); touch(p);
+  notify('posted', p);
+}
+function rejectPayment(p, reason) {
+  p.status = 'rejected'; p.reason = reason; touch(p);
+  notify('rejected', p, { reason: reason });
+}
+function reversePayment(p, reason) {
+  var rev = addRec('payments', { id: uid(), kind: 'reversal', tenancyId: p.tenancyId, amount: -p.amount, paidOn: p.paidOn, method: p.method, reference: p.reference, covers: 'Reversal of an earlier payment', note: reason, status: 'posted', postedAt: nowIso(), reverses: p.id });
+  p.reversedBy = rev.id; touch(p);
+  notify('reversed', p, { reason: reason });
+}
+function verifyPayment(p) { p.status = 'verified'; p.verifiedAt = nowIso(); touch(p); notify('verified', p); }
+function disputePayment(p, reason) { p.status = 'disputed'; p.disputeReason = reason; touch(p); notify('disputed', p, { reason: reason }); }
+
+// ---- Messages: written here, sent by the person with one tap (WhatsApp or email) ----
+function compose(ev, p, x) {
+  var t = tenancyById(p.tenancyId), who = t ? tenantName(t) : 'Tenant', L = data.landlord.name || 'Your landlord';
+  var amt = 'UGX ' + fmt(p.amount), when = dLabel(p.paidOn), cov = p.covers ? ' for ' + p.covers : '';
+  var bal = 'UGX ' + fmt(t ? closingAt(t, today()) : 0), s = '';
+  switch (ev) {
+    case 'submitted': s = who + ' sent a mobile money payment of ' + amt + ' on ' + when + (p.reference ? ', transaction ID ' + p.reference : '') + '. Approve or reject it in Rent Tracker.'; break;
+    case 'posted': s = 'Payment of ' + amt + ' from ' + who + ' on ' + when + cov + ' is posted. Balance now ' + bal + '.'; break;
+    case 'cash_posted': s = L + ' posted a cash payment of ' + amt + ' on ' + when + cov + '. Please confirm it in Rent Tracker within 7 days. Balance now ' + bal + '.'; break;
+    case 'verified': s = who + ' confirmed the ' + amt + ' payment of ' + when + '.'; break;
+    case 'disputed': s = who + ' disputed the ' + amt + ' payment of ' + when + ': ' + x.reason; break;
+    case 'rejected': s = 'Your payment of ' + amt + ' on ' + when + ' was not approved: ' + x.reason + '. Please check it and send it again.'; break;
+    case 'reversed': s = 'The ' + amt + ' payment of ' + when + ' was reversed: ' + x.reason + '. Balance now ' + bal + '.'; break;
+    case 'reminder': s = 'Reminder: please confirm the cash payment of ' + amt + ' posted on ' + when + '. Day ' + x.day + ' of 7.'; break;
+    case 'not_verified': s = 'The cash payment of ' + amt + ' on ' + when + ' was not confirmed within 7 days. It stays counted until it is reversed.'; break;
+  }
+  return s + '\n\n- Rent Tracker';
+}
+// Message ids are fixed by the event, so two devices that both create the same message end up with one copy.
+function notify(ev, p, x) {
+  (TARGETS[ev] || ['tenant', 'landlord']).forEach(function (to) {
+    var id = p.id + ':' + ev + (x && x.day ? ':' + x.day : '') + ':' + to;
+    if (byId(data.messages, id)) return;
+    addRec('messages', { id: id, ev: ev, to: to, tenancyId: p.tenancyId, text: compose(ev, p, x || {}), at: nowIso(), sent: false });
+  });
+}
+// Runs on every open and after every change: sends day-3 and day-6 reminders, and marks day 7 as not verified.
+function sweep() {
+  if (!isLandlord()) return false;
+  var changed = false;
+  data.payments.forEach(function (p) {
+    if (p.status !== 'awaiting_check' || !p.postedAt) return;
+    var d = (Date.now() - Date.parse(p.postedAt)) / DAY;
+    if (d >= 7) { p.status = 'not_verified'; touch(p); notify('not_verified', p); changed = true; return; }
+    if (d >= 3 && !p.r3) { p.r3 = true; touch(p); notify('reminder', p, { day: 3 }); changed = true; }
+    if (d >= 6 && !p.r6) { p.r6 = true; touch(p); notify('reminder', p, { day: 6 }); changed = true; }
+  });
+  return changed;
+}
+function waLink(phone, text) {
+  var d = String(phone || '').replace(/\D/g, '');
+  if (!d) return null;
+  if (d.charAt(0) === '0') d = '256' + d.slice(1);
+  return 'https://wa.me/' + d + '?text=' + encodeURIComponent(text);
+}
+function mailLink(email, text) {
+  if (!email) return null;
+  return 'mailto:' + email + '?subject=' + encodeURIComponent('Rent Tracker') + '&body=' + encodeURIComponent(text);
+}
+
+// ---- Room 3 records from the receipts and the handwritten ledger ----
+function seedRoom3() {
+  if (!data.landlord.name) data.landlord = touch({ id: 'landlord', name: 'Ndejje-Kabuye Houses', phone: '0703-926494', email: '' });
+  var h = addRec('houses', { id: uid(), name: 'Ndejje-Kabuye Houses', address: 'Ndejje, Luweero (confirm)', phone: '0703-926494' });
+  var tn = addRec('tenants', { id: uid(), name: 'Muhairwa Denis', phone: '', email: '' });
+  var t = addRec('tenancies', { id: uid(), tenantId: tn.id, houseId: h.id, unit: 'Room 3', rent: 100000, start: '2025-11-01', end: '', trackingFrom: '2026-01', opening: 200000 });
+  [
+    ['2026-04-11', 300000, '016', 'Nov 2025, Dec 2025, Jan 2026', 'verified', ''],
+    ['2026-05-13', 80000, '017', 'Receipt says: party payment for Fela', 'disputed', ''],
+    ['2026-07-10', 150000, '021', 'Feb 2026, Mar 2026 and part of Apr 2026', 'verified', ''],
+    ['2026-08-05', 270000, '027', 'Apr 2026, May 2026 and Jun 2026', 'verified', ''],
+    ['2026-11-01', 150000, '', 'Not stated', 'not_verified', 'Placeholder: replace the date and receipt number']
+  ].forEach(function (r) {
+    addRec('payments', { id: uid(), kind: 'payment', tenancyId: t.id, amount: r[1], paidOn: r[0], method: 'cash', reference: r[2], covers: r[3], note: r[5], status: r[4], postedAt: nowIso(), r3: true, r6: true });
+  });
+}
+
+// ---- Account and sync. Records belong to one account on the server. This device keeps working offline and syncs when it is online. ----
+var SESSION_KEY = 'rentTracker.session';
+var OWNER_KEY = 'rentTracker.owner';
+var SYNC_KEY = 'rentTracker.sync';
+var session = loadJson(SESSION_KEY, null);
+var syncState = Object.assign({ cursor: 0, pushedUpTo: 0, lastOk: '' }, loadJson(SYNC_KEY, {}));
+var syncBusy = false, syncMsg = '', syncTimer = 0, authExpired = false;
+
+function loadJson(key, fallback) {
+  try { var v = JSON.parse(localStorage.getItem(key) || 'null'); return v == null ? fallback : v; } catch (e) { return fallback; }
+}
+function saveJson(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* storage blocked */ } }
+function saveSync() { saveJson(SYNC_KEY, syncState); }
+function signedIn() { return !!(session && session.token && session.user); }
+function isLandlord() { return signedIn() && session.user.role === 'landlord'; }
+function ownerId() { return loadJson(OWNER_KEY, null); }
+function recordCount() {
+  return data.houses.length + data.tenants.length + data.tenancies.length + data.charges.length + data.payments.length + data.messages.length;
+}
+// True when signing in as this user would replace the records already on the device.
+function willReplace(user) {
+  var owner = ownerId();
+  return (!!owner && owner !== user.id) || (user.role === 'tenant' && owner !== user.id);
+}
+
+// One request to the server. Errors carry .status (0 = no connection, 401 = sign in again).
+async function api(path, opts) {
+  opts = opts || {};
+  var headers = { 'Content-Type': 'application/json' };
+  var token = opts.token || (opts.auth && session ? session.token : '');
+  if (token) headers.Authorization = 'Bearer ' + token;
+  var res;
+  try {
+    res = await fetch(path, { method: opts.method || 'GET', headers: headers, body: opts.body ? JSON.stringify(opts.body) : undefined });
+  } catch (e) {
+    var offline = new Error('network'); offline.status = 0; throw offline;
+  }
+  var js = null;
+  try { js = await res.json(); } catch (e) { js = null; }
+  if (!res.ok) {
+    var err = new Error((js && js.error) || 'The server did not respond as expected.');
+    err.status = res.status;
+    throw err;
+  }
+  return js;
+}
+
+// Called after sign-up, sign-in or joining. Records from another account are cleared from this device first.
+function adoptSession(res, isNew) {
+  ui.view = 'home'; // every sign-in starts on Home
+  var user = res.user;
+  if (willReplace(user)) { data = blank(); syncState = { cursor: 0, pushedUpTo: 0, lastOk: '' }; }
+  session = { token: res.token, user: user };
+  authExpired = false;
+  saveJson(SESSION_KEY, session);
+  saveJson(OWNER_KEY, user.id);
+  saveSync();
+  if (isNew && user.role === 'landlord' && !data.landlord.name) {
+    var l = data.landlord;
+    l.name = user.name;
+    if (/^256\d{9}$/.test(user.identifier)) l.phone = '0' + user.identifier.slice(3);
+    else if (user.identifier.indexOf('@') > 0) l.email = user.identifier;
+    touch(l);
+  }
+  save();
+}
+
+// Every record that changed since the last push, oldest first.
+function collections() {
+  // A landlord record with no name is not pushed: a new device must never overwrite the account's details with blanks.
+  var out = [{ name: 'landlord', list: data.landlord.name ? [data.landlord] : [] }];
+  ['houses', 'tenants', 'tenancies', 'charges', 'payments', 'messages'].forEach(function (c) { out.push({ name: c, list: data[c] }); });
+  return out;
+}
+function pendingRecords() {
+  var out = [];
+  collections().forEach(function (c) {
+    c.list.forEach(function (r) {
+      if ((r._t || 0) > syncState.pushedUpTo) out.push({ coll: c.name, id: r.id, t: r._t || 0, body: r });
+    });
+  });
+  return out.sort(function (a, b) { return a.t - b.t; });
+}
+// Keeps the newer copy of a record. Returns true when something changed on this device.
+function mergeRecord(r) {
+  var rec = r.body;
+  if (!rec || !rec.id) return false;
+  if (r.coll === 'landlord') {
+    if ((rec._t || 0) <= (data.landlord._t || 0)) return false;
+    data.landlord = rec;
+  } else {
+    var list = data[r.coll];
+    if (!Array.isArray(list)) return false;
+    var i = list.findIndex(function (x) { return x.id === rec.id; });
+    if (i < 0) list.push(rec);
+    else if ((rec._t || 0) > (list[i]._t || 0)) list[i] = rec;
+    else return false;
+  }
+  lastT = Math.max(lastT, rec._t || 0);
+  return true;
+}
+async function pushAll() {
+  var pending = pendingRecords();
+  for (var i = 0; i < pending.length; i += 200) {
+    var batch = pending.slice(i, i + 200);
+    await api('/api/sync/push', { method: 'POST', auth: true, body: { records: batch } });
+    syncState.pushedUpTo = batch[batch.length - 1].t;
+    saveSync();
+  }
+}
+async function pullAll() {
+  var changed = 0;
+  for (var n = 0; n < 500; n++) {
+    var js = await api('/api/sync/pull?after=' + syncState.cursor, { auth: true });
+    js.records.forEach(function (r) { if (mergeRecord(r)) changed++; });
+    syncState.cursor = js.cursor;
+    saveSync();
+    if (!js.more) break;
+  }
+  return changed;
+}
+function clock() { return new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Kampala' }); }
+async function syncNow() {
+  if (!signedIn() || syncBusy) return;
+  if (navigator.onLine === false) { syncMsg = 'Offline. Changes are saved and will sync when you are online.'; return refreshAll(false); }
+  syncBusy = true;
+  syncMsg = 'Syncing…';
+  refreshAll(false);
+  var changed = 0;
+  try {
+    await pushAll();
+    changed = await pullAll();
+    authExpired = false;
+    if (sweep()) { changed++; scheduleSync(1000); }
+    syncState.lastOk = nowIso();
+    syncMsg = 'Synced at ' + clock();
+  } catch (e) {
+    if (e.status === 401) { authExpired = true; syncMsg = ''; }
+    else syncMsg = 'Could not reach the sync server. Changes stay on this device and will sync later.';
+  } finally {
+    syncBusy = false;
+    saveSync();
+  }
+  save();
+  refreshAll(changed > 0);
+}
+function scheduleSync(ms) { clearTimeout(syncTimer); syncTimer = setTimeout(syncNow, ms === undefined ? 1500 : ms); }
+function syncLineText() {
+  if (!signedIn()) return '';
+  if (navigator.onLine === false) return 'Offline. Changes are saved on this device and will sync when you are online.';
+  if (authExpired) return 'Your sign-in has expired. Sign out, then sign in again to sync. Changes stay on this device.';
+  return syncMsg || 'Sync is on.';
+}
+// Redraws the whole screen only when records changed; otherwise just the sync line.
+function refreshAll(full) {
+  var el = $('#syncline');
+  if (full && $('#sheet').hidden) render();
+  else if (el) el.textContent = syncLineText();
+}
+
+window.addEventListener('online', function () { scheduleSync(300); });
+window.addEventListener('offline', function () { syncMsg = ''; refreshAll(false); });
+document.addEventListener('visibilitychange', function () { if (!document.hidden && signedIn()) scheduleSync(300); });
+setInterval(function () { if (signedIn() && !authExpired) syncNow(); }, 60000);
+if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
+  navigator.serviceWorker.register('/sw.js').catch(function () { /* the app still works without the offline cache */ });
+}
+
+// ---- Sign-in, landlord sign-up, tenant join, invites and sign-out ----
+var AUTH_TABS = [['signin', 'Sign in'], ['landlord', 'Landlord sign-up'], ['join', 'Join as tenant']];
+var REPLACE_MSG = 'This device holds records that are not linked to the account you are using. Continuing replaces them on this device, and anything not yet synced will be lost. Export a backup first if you are not sure. Continue?';
+var authBusy = false, authNote = '';
+
+function authFoot(label) {
+  return '<p class="err" role="alert"></p><div class="row end mt"><button type="submit" class="btn primary">' + label + '</button></div>';
+}
+function renderSignedOut() {
+  var m = ui.authMode || 'signin';
+  var h = '<section class="card"><h3>Rent Tracker</h3><p class="muted small">Records sync between your devices when you are online and keep working offline. Landlords create an account. Tenants join with an invite code from their landlord.</p>';
+  h += '<div class="row">' + AUTH_TABS.map(function (t) {
+    return btn(t[1], 'data-act="auth-mode" data-mode="' + t[0] + '" aria-pressed="' + (t[0] === m) + '"', t[0] === m ? 'primary' : '');
+  }).join('') + '</div></section>';
+  var ident = fld('identifier', 'Email or phone number', '', 'text', 1, 'you@example.com or 0772 123 456');
+  if (m === 'signin') {
+    h += '<form class="card" data-auth="signin">' + ident + fld('password', 'Password', '', 'password', 1) + authFoot('Sign in') + '</form>';
+  } else if (m === 'landlord') {
+    h += '<form class="card" data-auth="landlord">' + fld('name', 'Your name or business', '', 'text', 1) + ident +
+      fld('password', 'Choose a password (8 characters or more)', '', 'password', 1) + authFoot('Create landlord account') +
+      '<p class="small muted">Then add your houses and tenants. Invite each tenant from People.</p></form>';
+  } else {
+    h += '<form class="card" data-auth="join">' + fld('code', 'Invite code from your landlord', '', 'text', 1, 'XXXX-XXXX') + ident +
+      fld('password', 'Choose a password (8 characters or more)', '', 'password', 1) + authFoot('Join') +
+      '<p class="small muted">The code works once and expires after 14 days.</p></form>';
+  }
+  if (authNote) h += '<p class="small muted">' + esc(authNote) + '</p>';
+  return h;
+}
+
+async function authSubmit(form) {
+  if (authBusy) return;
+  var mode = form.getAttribute('data-auth'), errBox = form.querySelector('.err'), submit = form.querySelector('button[type=submit]');
+  var f = {};
+  new FormData(form).forEach(function (v, k) { f[k] = String(v); });
+  var ident = T(f.identifier), pw = String(f.password || '');
+  function showErr(msg) { if (errBox) errBox.textContent = msg; }
+  if (mode !== 'signin' && pw.length < 8) return showErr('The password must be at least 8 characters.');
+  if (mode === 'landlord' && ownerId() && recordCount() > 0 && !confirm(REPLACE_MSG)) return;
+  if (mode === 'join' && recordCount() > 0 && !confirm(REPLACE_MSG)) return;
+  authBusy = true;
+  showErr('');
+  if (submit) submit.disabled = true;
+  try {
+    var res;
+    if (mode === 'landlord') res = await api('/api/auth/landlords', { method: 'POST', body: { name: T(f.name), identifier: ident, password: pw } });
+    else if (mode === 'join') res = await api('/api/auth/join', { method: 'POST', body: { code: T(f.code), identifier: ident, password: pw } });
+    else res = await api('/api/auth/login', { method: 'POST', body: { identifier: ident, password: pw } });
+    if (mode === 'signin' && willReplace(res.user) && recordCount() > 0 && !confirm(REPLACE_MSG)) {
+      api('/api/auth/logout', { method: 'POST', token: res.token }).catch(function () { /* nothing to undo */ });
+      return showErr('Sign-in cancelled. Nothing on this device was changed.');
+    }
+    adoptSession(res, mode === 'landlord');
+    authNote = '';
+    toast('Signed in as ' + res.user.name);
+    commit('');
+    scheduleSync(300);
+  } catch (e) {
+    showErr(e.status === 0 ? 'No internet connection. Signing in and joining need the internet once. After that the app works offline.' : e.message);
+  } finally {
+    authBusy = false;
+    if (submit) submit.disabled = false;
+  }
+}
+
+async function signOut() {
+  ui.view = 'home';
+  if (!signedIn()) return;
+  if (!confirm('Sign out on this device? Records stay on this device. Anything not yet synced will sync when you sign in again.')) return;
+  if (navigator.onLine !== false && !authExpired) {
+    try { await api('/api/auth/logout', { method: 'POST', auth: true }); } catch (e) { /* already signed out, or offline */ }
+  }
+  session = null;
+  authExpired = false;
+  syncMsg = '';
+  clearTimeout(syncTimer);
+  localStorage.removeItem(SESSION_KEY);
+  authNote = 'You are signed out. Records stay on this device.';
+  ui.authMode = 'signin';
+  render();
+}
+
+function accountCard() {
+  var u = session.user;
+  return '<div class="card"><b>' + esc(u.name) + '</b><div class="sub">' + esc(u.identifier) + ' · ' + (u.role === 'landlord' ? 'Landlord account' : 'Tenant account') + '</div>' +
+    '<p class="small muted">' + esc(syncLineText()) + '</p><div class="row">' +
+    btn('Sync now', 'data-act="syncnow"', 'primary') + btn('Sign out', 'data-act="signout"', 'danger') + '</div></div>';
+}
+
+// The tenant record must be on the server before an invite can be made, so this pushes first.
+async function inviteTenant(tid) {
+  var tn = tenantById(tid);
+  if (!tn || !isLandlord()) return;
+  if (navigator.onLine === false) return toast('Connect to the internet to send an invite.');
+  toast('Preparing invite…');
+  try {
+    await pushAll();
+    var res = await api('/api/invites', { method: 'POST', auth: true, body: { tenant_id: tid } });
+    showInvite(tn, res.code);
+  } catch (e) {
+    if (e.status === 401) { authExpired = true; refreshAll(false); toast('Sign in again to invite tenants.'); }
+    else toast(e.status === 0 ? 'Could not reach the server. Try again when you are online.' : e.message);
+  }
+}
+function showInvite(tn, code) {
+  var landlord = data.landlord.name || 'Your landlord', link = location.origin + '/';
+  var text = 'Hello ' + tn.name + ', ' + landlord + ' has set up your rent account in Rent Tracker. Open ' + link +
+    ', choose "Join as tenant", and enter this invite code: ' + code + '. The code works once.';
+  var wa = waLink(tn.phone, text), ml = mailLink(tn.email, text);
+  cur = null;
+  $('#sheetBox').innerHTML = '<div class="grip"></div><h3>Invite ' + esc(tn.name) + '</h3>' +
+    '<p class="small muted">Send this code now. It works once and expires in 14 days.</p><div class="code">' + esc(code) + '</div>' +
+    '<p class="small muted">The tenant opens ' + esc(link) + ' and chooses Join as tenant.</p>' +
+    '<div class="row">' + (wa ? '<a class="btn primary" href="' + esc(wa) + '" target="_blank" rel="noopener">WhatsApp</a>' : '') +
+    (ml ? '<a class="btn" href="' + esc(ml) + '">Email</a>' : '') +
+    (!wa && !ml ? '<span class="small muted">Add the tenant phone or email to send it from here.</span>' : '') + '</div>' +
+    '<div class="row end mt"><button type="button" class="btn" data-act="close">Close</button></div>';
+  $('#sheet').hidden = false;
+}
+
+var ui = { role: 'landlord', view: 'home', year: +today().slice(0, 4), month: 0, asAt: today(), tenantId: '', stId: '', authMode: 'signin' };
+var cur = null;
+
+function $(sel) { return document.querySelector(sel); }
+function op(form, id, tid) { return 'data-act="open" data-form="' + form + '" data-id="' + esc(id || '') + '" data-tid="' + esc(tid || '') + '"'; }
+function btn(label, attrs, cls) { return '<button type="button" class="btn small ' + (cls || '') + '" ' + attrs + '>' + esc(label) + '</button>'; }
+function empty(text) { return '<div class="empty">' + text + '</div>'; }
+function pill(text, cls) { return '<span class="pill ' + (cls || '') + '">' + esc(text) + '</span>'; }
+function balPill(bal) {
+  if (bal > 0) return pill('Owing UGX ' + fmt(bal), 'bad');
+  if (bal < 0) return pill('Credit UGX ' + fmt(-bal), 'ok');
+  return pill('Clear', 'ok');
+}
+function kpi(label, value, isCount) {
+  return '<div class="kpi"><small>' + esc(label) + '</small><b>' + (isCount ? value : 'UGX ' + fmt(value)) + '</b></div>';
+}
+function tabsFor(role) {
+  return role === 'landlord'
+    ? [['home', 'Home'], ['ledger', 'Ledger'], ['payments', 'Payments'], ['people', 'People'], ['messages', 'Messages'], ['statement', 'Statement'], ['account', 'Account']]
+    : [['home', 'Home'], ['pay', 'Pay'], ['statement', 'Statement'], ['messages', 'Messages'], ['account', 'Account']];
+}
+function currentTenant() {
+  var tn = byId(data.tenants, ui.tenantId);
+  if (!tn && data.tenants.length) { tn = data.tenants[0]; ui.tenantId = tn.id; }
+  return tn;
+}
+function tenantTenancies(tn) { return tn ? data.tenancies.filter(function (t) { return t.tenantId === tn.id; }) : []; }
+function tenantPicker(tn) {
+  if (data.tenants.length < 2) return '';
+  return '<label class="fl"><span>Viewing as</span><select data-ui="tenant">' + data.tenants.map(function (x) {
+    return '<option value="' + esc(x.id) + '"' + (tn && x.id === tn.id ? ' selected' : '') + '>' + esc(x.name) + '</option>';
+  }).join('') + '</select></label>';
+}
+function yearOptions() {
+  var out = '', cy = +today().slice(0, 4);
+  for (var y = 2024; y <= cy + 1; y++) out += '<option value="' + y + '"' + (y === ui.year ? ' selected' : '') + '>' + y + '</option>';
+  return out;
+}
+function monthOptions() {
+  var out = '<option value="0"' + (ui.month === 0 ? ' selected' : '') + '>All months</option>';
+  MON.forEach(function (m, i) { out += '<option value="' + (i + 1) + '"' + (ui.month === i + 1 ? ' selected' : '') + '>' + m + '</option>'; });
+  return out;
+}
+// The period is a year, one month in that year, or an as-at date. ui.asAt always holds the date the figures are taken at.
+function monthEnd(year, month) { return year + '-' + pad2(month) + '-' + pad2(new Date(Date.UTC(year, month, 0)).getUTCDate()); }
+function setPeriod(year, month, date) {
+  var want = date || (month ? monthEnd(year, month) : year + '-12-31');
+  ui.year = year;
+  ui.month = month;
+  ui.asAt = want > today() ? today() : want;
+}
+function periodName() {
+  if (ui.month) return mLabel(ui.year + '-' + pad2(ui.month));
+  if (ui.asAt >= ui.year + '-12-31') return 'Full year ' + ui.year;
+  return 'Year ' + ui.year + ' to ' + dLabel(ui.asAt);
+}
+function periodBar(withMonth) {
+  return '<div class="periodbar"><label>Year<select data-ui="year">' + yearOptions() + '</select></label>' +
+    (withMonth ? '<label>Month<select data-ui="month">' + monthOptions() + '</select></label>' : '') +
+    '<label>Figures as at<input type="date" data-ui="asat" max="' + today() + '" value="' + ui.asAt + '"></label></div>';
+}
+function rowCard(b, pairs, bal) {
+  return '<div class="rc"><div class="rc-h"><b>' + esc(tenantName(b.t)) + '</b>' + balPill(bal) + '</div>' +
+    '<div class="sub">' + esc(unitOf(b.t)) + '</div><dl class="g">' +
+    pairs.map(function (p) {
+      var c = p[2] ? ' class="tot"' : '';
+      return '<dt' + c + '>' + esc(p[0]) + '</dt><dd' + c + '>' + dash(p[1]) + '</dd>';
+    }).join('') + '</dl></div>';
+}
+function tenantRow(t) {
+  return '<div class="rc"><div class="rc-h"><b>' + esc(tenantName(t)) + '</b>' + balPill(closingAt(t, ui.asAt)) + '</div>' +
+    '<div class="sub">' + esc(unitOf(t)) + '</div><div class="row mt">' + btn('Open statement', 'data-act="statement" data-tid="' + esc(t.id) + '"', 'primary') + '</div></div>';
+}
+function onboarding() {
+  return '<div class="card"><h3>Set up Rent Tracker</h3><p class="muted small">Tracks rent, payments and balances for each tenant. Records are saved to your account when you are online, and kept on this device so the app works offline.</p>' +
+    '<div class="row"><button type="button" class="btn primary" ' + op('landlord') + '>Add landlord details</button></div></div>' +
+    '<div class="card"><h3>Start with your Room 3 records</h3><p class="muted small">Loads Ndejje-Kabuye Houses, Room 3, the ledger from January 2026, and the payments on your receipts.</p>' +
+    '<button type="button" class="btn primary block" data-act="seed">Load Room 3 records</button></div>' +
+    '<div class="card"><h3>Or add your own</h3><div class="row"><button type="button" class="btn" ' + op('house') + '>Add house</button></div></div>';
+}
+
+// ---- Landlord ----
+function landlordView() {
+  switch (ui.view) {
+    case 'ledger': return ledgerView();
+    case 'payments': return paymentsView();
+    case 'people': return peopleView();
+    case 'messages': return messagesView('landlord');
+    case 'statement': return statementView(true);
+    case 'account': return accountView();
+    default: return homeLandlord();
+  }
+}
+function homeLandlord() {
+  if (!data.tenancies.length) return onboarding();
+  var as = ui.asAt;
+  var rows = [].concat.apply([], ledger(ui.year, ui.month, as).map(function (b) { return b.rows; }));
+  var owed = data.tenancies.reduce(function (s, t) { return s + closingAt(t, as); }, 0);
+  var waiting = data.payments.filter(function (p) { return p.status === 'submitted'; });
+  var verifying = data.payments.filter(function (p) { return p.status === 'awaiting_check'; });
+  var h = periodBar(true);
+  h += '<section class="hero"><small>Balance owed as at ' + dLabel(as) + ' · ' + esc(periodName()) + '</small><div class="big' + (owed > 0 ? ' owe' : '') + '">UGX ' + fmt(owed) + '</div></section>';
+  h += '<div class="kpis">' + kpi('Due, ' + periodName(), sum(rows, 'due')) + kpi('Paid, ' + periodName(), sum(rows, 'paid')) +
+    kpi('Awaiting your approval', waiting.length, true) + kpi('Cash to be confirmed', verifying.length, true) + '</div>';
+  h += '<h2 class="sec">Needs your action</h2>';
+  h += waiting.length ? waiting.map(function (p) { return payCard(p, 'landlord'); }).join('') : empty('Nothing is waiting for approval.');
+  h += '<h2 class="sec">Tenants</h2>' + data.tenancies.map(tenantRow).join('');
+  return h;
+}
+function ledgerView() {
+  var blocks = ledger(ui.year, ui.month, ui.asAt);
+  var h = periodBar(true);
+  if (!blocks.length) return h + empty('No tenants are tracked in this period.');
+  if (!ui.month) {
+    h += '<h2 class="sec">Year summary, ' + ui.year + '</h2>';
+    h += blocks.map(function (b) {
+      var X = totals(b.rows);
+      return rowCard(b, [['Opening', X.opening], ['Rent due', X.rent], ['Charges', X.charges], ['Total due', X.due], ['Paid', X.paid], ['Balance owed', X.closing, 1]], X.closing);
+    }).join('');
+  }
+  scopeMonths(ui.year, ui.month).forEach(function (m) {
+    var items = blocks.map(function (b) { return { b: b, r: b.rows.find(function (x) { return x.m === m; }) }; }).filter(function (x) { return x.r; });
+    if (!items.length) return;
+    h += '<h2 class="sec">' + mLabel(m) + '</h2>';
+    h += items.map(function (x) {
+      var r = x.r;
+      return rowCard(x.b, [['Opening', r.opening], ['Rent', r.rent], ['Charges', r.charges], ['Total due', r.due], ['Paid', r.paid], ['Balance owed', r.balance, 1]], r.balance);
+    }).join('');
+  });
+  return h;
+}
+function payCard(p, role) {
+  var t = tenancyById(p.tenancyId), st = statusInfo(p), acts = '';
+  if (role === 'landlord') {
+    if (p.status === 'submitted') acts = btn('Approve', op('approve', p.id), 'primary') + ' ' + btn('Reject', op('reject', p.id), 'danger');
+    else if (canReverse(p)) acts = btn('Reverse', op('reverse', p.id), 'danger');
+  } else if (p.status === 'awaiting_check') {
+    acts = btn('I received it', 'data-act="verify" data-id="' + esc(p.id) + '"', 'primary') + ' ' + btn('Dispute', op('dispute', p.id), 'danger');
+  }
+  var lines = [methodLabel(p) + ' · ' + dLabel(p.paidOn)];
+  if (p.covers) lines.push('Covers: ' + p.covers);
+  if (p.reference) lines.push((p.method === 'mobile_money' ? 'Transaction ID: ' : 'Receipt: ') + p.reference);
+  if (p.note) lines.push(p.note);
+  if (p.reason) lines.push('Reason: ' + p.reason);
+  if (p.disputeReason) lines.push('Disputed: ' + p.disputeReason);
+  return '<div class="rc"><div class="rc-h"><b>' + esc(t ? tenantName(t) : 'Tenant') + '</b>' + pill(st[0], st[1]) + '</div>' +
+    '<div class="amt">UGX ' + fmt(p.amount) + '</div>' +
+    lines.map(function (l) { return '<div class="small muted">' + esc(l) + '</div>'; }).join('') +
+    (acts ? '<div class="row mt">' + acts + '</div>' : '') + '</div>';
+}
+function paymentsView() {
+  var list = data.payments.slice().sort(byDateDesc);
+  return '<h2 class="sec">Payments</h2><button type="button" class="btn primary block" ' + op('cash') + '>Record cash payment</button>' +
+    (list.length ? list.map(function (p) { return payCard(p, 'landlord'); }).join('') : empty('No payments yet. Tenants send mobile money details here, or you record cash.'));
+}
+function tenancyCard(t) {
+  var tn = tenantById(t.tenantId);
+  var ch = live(data.charges).filter(function (c) { return c.tenancyId === t.id; }).sort(function (a, b) { return a.month < b.month ? -1 : 1; });
+  return '<div class="rc"><div class="rc-h"><b>' + esc(tenantName(t)) + '</b>' + pill('Rent UGX ' + fmt(t.rent)) + '</div>' +
+    '<div class="sub">' + esc(unitOf(t)) + '</div>' +
+    '<dl class="g"><dt>Rent starts</dt><dd>' + mLabel(ymOf(t.start)) + '</dd><dt>Ledger from</dt><dd>' + mLabel(t.trackingFrom) + '</dd>' +
+    '<dt>Brought forward</dt><dd>' + fmt(t.opening) + '</dd><dt>Phone</dt><dd>' + esc(tn && tn.phone ? tn.phone : '–') + '</dd></dl>' +
+    ch.map(function (c) {
+      return '<div class="chg"><span class="small">' + mLabel(c.month) + ' · ' + esc(c.description) + ' · UGX ' + fmt(c.amount) + '</span>' +
+        btn('Delete', 'data-act="delcharge" data-id="' + esc(c.id) + '"', 'danger') + '</div>';
+    }).join('') +
+    '<div class="row mt">' + btn('Contact', op('contact', '', t.tenantId)) + btn('Invite to app', 'data-act="invite" data-tid="' + esc(t.tenantId) + '"') + btn('Add charge', op('charge', '', t.id)) + btn('Statement', 'data-act="statement" data-tid="' + esc(t.id) + '"', 'primary') + '</div></div>';
+}
+function peopleView() {
+  var L = data.landlord;
+  return '<h2 class="sec">Landlord</h2><div class="card"><b>' + esc(L.name || 'Not set up') + '</b>' +
+    '<div class="sub">' + esc(L.phone) + (L.email ? ' · ' + esc(L.email) : '') + '</div>' +
+    '<div class="row mt">' + btn('Edit details', op('landlord')) + '</div></div>' +
+    '<h2 class="sec">Houses</h2>' + (data.houses.length ? data.houses.map(function (h) {
+      return '<div class="rc"><b>' + esc(h.name) + '</b><div class="sub">' + esc(h.address) + '</div></div>';
+    }).join('') : empty('No houses yet.')) +
+    '<div class="row mt">' + btn('Add house', op('house')) + '</div>' +
+    '<h2 class="sec">Tenants</h2>' + (data.tenancies.length ? data.tenancies.map(tenancyCard).join('') : empty('No tenants yet.')) +
+    '<div class="row mt">' + btn('Add tenant', op('tenant'), 'primary') + '</div>' +
+    '';
+}
+// Every message is either from the landlord to a tenant (to 'tenant') or from a tenant to the landlord (to 'landlord').
+// WhatsApp and email buttons appear only where the signed-in person is the one sending.
+function tenantOfMsg(m) { var t = tenancyById(m.tenancyId); return t ? tenantById(t.tenantId) : null; }
+function roomOf(m) {
+  var t = tenancyById(m.tenancyId);
+  return t ? tenantName(t) + (t.unit ? ' · ' + t.unit : '') : 'Tenant';
+}
+function sentPill(m) { return pill(m.sent ? 'Sent' : 'Not sent', m.sent ? 'ok' : ''); }
+function byNewest(a, b) { return a.at < b.at ? 1 : (a.at > b.at ? -1 : 0); }
+function sendButtons(contact, m, prefix) {
+  var body = (prefix ? prefix + '\n' : '') + m.text;
+  var wa = contact ? waLink(contact.phone, body) : null, ml = contact ? mailLink(contact.email, body) : null;
+  if (!wa && !ml) return '<span class="small muted">Add a phone number or email to send.</span>';
+  return (wa ? '<a class="btn small primary" href="' + esc(wa) + '" target="_blank" rel="noopener" data-act="msg" data-id="' + esc(m.id) + '">WhatsApp</a> ' : '') +
+    (ml ? '<a class="btn small" href="' + esc(ml) + '" data-act="msg" data-id="' + esc(m.id) + '">Email</a>' : '');
+}
+// The landlord's message to one tenant, or to all tenants: copies that share a group id show as one card.
+function broadcastCard(ms) {
+  var first = ms[0], n = ms.length, sentCount = ms.filter(function (x) { return x.sent; }).length;
+  var title = first.aud === 'all' ? 'To all tenants (' + n + ')' : 'To ' + roomOf(first);
+  var body;
+  if (n === 1) {
+    body = '<div class="row">' + sentPill(first) + ' ' + sendButtons(tenantOfMsg(first), first) + '</div>';
+  } else {
+    body = '<div class="small muted">' + sentCount + ' of ' + n + ' sent</div>' + ms.map(function (m) {
+      return '<div class="chg"><span>' + esc(roomOf(m)) + '</span><span class="row">' + sentPill(m) + ' ' + sendButtons(tenantOfMsg(m), m) + '</span></div>';
+    }).join('');
+  }
+  return '<div class="rc"><div class="rc-h"><b>' + esc(title) + '</b><span class="small muted">' + dLabel(first.at.slice(0, 10)) + '</span></div>' +
+    '<p class="msgtext">' + esc(first.text) + '</p>' + body + '</div>';
+}
+function msgCard(m, role) {
+  var when = dLabel(m.at.slice(0, 10)), text = '<p class="msgtext">' + esc(m.text) + '</p>';
+  if (m.to === 'tenant') {
+    // From the landlord to this tenant. Nothing to send back from here.
+    return '<div class="rc"><div class="rc-h"><b>From landlord</b></div><div class="small muted">' + when + '</div>' + text + '</div>';
+  }
+  if (role === 'landlord') {
+    // From a tenant to the landlord. The landlord reads it and can reply to that tenant.
+    return '<div class="rc"><div class="rc-h"><b>' + esc((m.ev ? 'Update · ' : 'From ') + roomOf(m)) + '</b></div><div class="small muted">' + when + '</div>' + text +
+      (m.ev ? '' : '<div class="row">' + btn('Reply', op('message', '', m.tenancyId)) + '</div>') + '</div>';
+  }
+  // The tenant's own message to the landlord. The tenant sends it on with one tap.
+  return '<div class="rc"><div class="rc-h"><b>To landlord</b>' + sentPill(m) + '</div><div class="small muted">' + when + '</div>' + text +
+    '<div class="row">' + sendButtons(data.landlord, m, 'From ' + roomOf(m) + ':') + '</div></div>';
+}
+function messagesView(role) {
+  var ids = role === 'tenant' ? tenantTenancies(currentTenant()).map(function (t) { return t.id; }) : null;
+  var list = data.messages.filter(function (m) { return !ids || ids.indexOf(m.tenancyId) >= 0; });
+  var threads = {}, keys = [];
+  list.forEach(function (m) {
+    var key = role === 'landlord' && m.to === 'tenant' ? 'g:' + (m.group || m.id) : 'm:' + m.id;
+    if (!threads[key]) { threads[key] = []; keys.push(key); }
+    threads[key].push(m);
+  });
+  var cards = keys.map(function (k) {
+    var ms = threads[k].slice().sort(byNewest);
+    return { at: ms[0].at, html: k.indexOf('g:') === 0 ? broadcastCard(ms) : msgCard(ms[0], role) };
+  }).sort(byNewest);
+  var action = role === 'landlord'
+    ? '<div class="row mt"><button type="button" class="btn primary block" ' + op('message') + '>New message</button></div>'
+    : '<div class="row mt"><button type="button" class="btn primary block" ' + op('tmsg') + '>Message your landlord</button></div>';
+  var none = role === 'landlord' ? 'No messages yet. Send one to a tenant or to all tenants.'
+    : 'No messages yet. Messages from your landlord, and your messages to them, appear here.';
+  return '<h2 class="sec">Messages</h2>' + action + (cards.length ? cards.map(function (c) { return c.html; }).join('') : empty(none));
+}
+
+// Account page: the account, sync, the landlord's backup, and the privacy policy. Reached from the menu.
+function accountView() {
+  var backup = isLandlord()
+    ? '<h2 class="sec">Backup</h2><div class="card"><p class="muted small">A backup is a copy of the records on this device, saved as a file. Restoring adds its records to your account.</p>' +
+      '<div class="row"><button type="button" class="btn primary" data-act="export">Export backup</button>' +
+      '<label class="btn">Restore from backup<input class="sr" type="file" accept=".json,application/json" data-ui="restore"></label></div></div>'
+    : '';
+  return '<h2 class="sec">Account</h2>' + accountCard() + backup +
+    '<h2 class="sec">Privacy</h2><div class="card"><p class="small"><a href="/privacy.html" target="_blank" rel="noopener">Privacy policy</a></p></div>';
+}
+
+// ---- Tenant ----
+function tenantView() {
+  var tn = currentTenant();
+  if (!tn) return empty('Your rent record is not here yet. Sync when you are online, or ask your landlord to check your invite.');
+  var head = tenantPicker(tn);
+  switch (ui.view) {
+    case 'pay': return head + payTenant(tn);
+    case 'statement': return head + statementView(false);
+    case 'messages': return head + messagesView('tenant');
+    case 'account': return accountView();
+    default: return head + homeTenant(tn);
+  }
+}
+function homeTenant(tn) {
+  var tts = tenantTenancies(tn), as = ui.asAt;
+  var ids = tts.map(function (t) { return t.id; });
+  var owed = tts.reduce(function (s, t) { return s + closingAt(t, as); }, 0);
+  var waiting = data.payments.filter(function (p) { return ids.indexOf(p.tenancyId) >= 0 && p.status === 'awaiting_check'; });
+  var h = periodBar(true);
+  h += '<section class="hero"><small>You owe as at ' + dLabel(as) + ' · ' + esc(periodName()) + '</small><div class="big' + (owed > 0 ? ' owe' : '') + '">UGX ' + fmt(owed) + '</div></section>';
+  h += '<h2 class="sec">Waiting for you to confirm</h2>';
+  h += waiting.length ? waiting.map(function (p) { return payCard(p, 'tenant'); }).join('') : empty('No cash payments are waiting for you.');
+  h += '<h2 class="sec">Month by month, ' + esc(periodName()) + '</h2>';
+  ledger(ui.year, ui.month, as, tts).forEach(function (b) {
+    h += b.rows.map(function (r) {
+      return rowCard(b, [['Opening', r.opening], ['Rent', r.rent], ['Charges', r.charges], ['Total due', r.due], ['Paid', r.paid], ['Balance', r.balance, 1]], r.balance)
+        .replace('<div class="sub">', '<div class="sub">' + esc(mLabel(r.m)) + ' · ');
+    }).join('');
+  });
+  return h;
+}
+function payTenant(tn) {
+  var tts = tenantTenancies(tn), ids = tts.map(function (t) { return t.id; });
+  var mine = data.payments.filter(function (p) { return ids.indexOf(p.tenancyId) >= 0; });
+  var waiting = mine.filter(function (p) { return p.status === 'awaiting_check'; });
+  var history = mine.filter(function (p) { return p.status !== 'awaiting_check'; }).sort(byDateDesc);
+  var h = tts.length ? '<button type="button" class="btn primary block" ' + op('pay') + '>Send payment details</button>' : empty('No rent arrangement is set up for you yet.');
+  h += '<h2 class="sec">Waiting for you to confirm</h2>';
+  h += waiting.length ? waiting.map(function (p) { return payCard(p, 'tenant'); }).join('') : empty('No cash payments are waiting for you.');
+  h += '<h2 class="sec">Your payments</h2>';
+  h += history.length ? history.map(function (p) { return payCard(p, 'tenant'); }).join('') : empty('No payments yet.');
+  return h;
+}
+
+// ---- Statement (printable) ----
+function statementView(L) {
+  var list = L ? data.tenancies : tenantTenancies(currentTenant());
+  var t = byId(list, ui.stId) || list[0];
+  if (!t) return empty(L ? 'Add a tenant to see a statement.' : 'No rent arrangement is set up for you yet.');
+  ui.stId = t.id;
+  var h = '';
+  if (list.length > 1) {
+    h += '<label class="fl noprint"><span>Statement for</span><select data-ui="stid">' + list.map(function (x) {
+      return '<option value="' + esc(x.id) + '"' + (x.id === t.id ? ' selected' : '') + '>' + esc(tenantName(x) + ' · ' + (x.unit || '')) + '</option>';
+    }).join('') + '</select></label>';
+  }
+  var house = houseById(t.houseId), LL = data.landlord;
+  var b = ledger(ui.year, ui.month, ui.asAt, [t]);
+  var rows = b.length ? b[0].rows : [];
+  var X = totals(rows);
+  var closing = closingAt(t, ui.asAt);
+  var opening = rows.length ? rows[0].opening : closing;
+  var inPeriod = function (d) { return ui.month ? ymOf(d) === ui.year + '-' + pad2(ui.month) : d.slice(0, 4) === String(ui.year); };
+  var pays = data.payments.filter(function (p) {
+    return p.tenancyId === t.id && counted(p) && inPeriod(p.paidOn) && p.paidOn <= ui.asAt;
+  }).sort(function (a, c) { return a.paidOn === c.paidOn ? (a.postedAt < c.postedAt ? -1 : 1) : (a.paidOn < c.paidOn ? -1 : 1); });
+  var facts = [['Landlord', LL.name || '–'], ['Landlord phone', LL.phone || '–'], ['House', house ? house.name : '–'], ['Monthly rent', 'UGX ' + fmt(t.rent)],
+    ['Period', periodName()], ['Figures as at', dLabel(ui.asAt)], ['Opening balance', 'UGX ' + fmt(opening)], ['Rent and charges due', 'UGX ' + fmt(X.due)],
+    ['Paid', 'UGX ' + fmt(X.paid)], ['Balance owed', 'UGX ' + fmt(closing)]];
+  h += '<div class="statement-head"><div class="kicker">Rent Tracker statement</div><h2>' + esc(tenantName(t)) + '</h2><div class="sub">' + esc(unitOf(t)) + '</div></div>';
+  h += '<div class="row noprint">' + (L ? '<button type="button" class="btn small" data-act="tab" data-tab="people">Back to People</button>' : '') +
+    '<button type="button" class="btn primary" data-act="print">Print or save as PDF</button></div>';
+  h += '<div class="facts">' + facts.map(function (f) { return '<div><span>' + esc(f[0]) + '</span><strong>' + esc(f[1]) + '</strong></div>'; }).join('') + '</div>';
+  h += '<h2 class="sec">Month by month (UGX)</h2><div class="wrap"><table class="tb"><thead><tr><th>Month</th><th class="n">Rent</th><th class="n">Charges</th><th class="n">Total due</th><th class="n">Paid</th><th class="n">Balance</th><th>Status</th></tr></thead><tbody>' +
+    (rows.length ? rows.map(function (r) {
+      return '<tr><td>' + mLabel(r.m) + '</td><td class="n">' + dash(r.rent) + '</td><td class="n">' + dash(r.charges) + '</td><td class="n">' + dash(r.due) +
+        '</td><td class="n">' + dash(r.paid) + '</td><td class="n ' + (r.balance > 0 ? 'owe' : r.balance < 0 ? 'cr' : '') + '">' + fmt(r.balance) + '</td><td>' +
+        (r.balance > 0 ? 'Owing' : r.balance < 0 ? 'Credit' : 'Clear') + '</td></tr>';
+    }).join('') : '<tr><td colspan="7" class="muted">No months in this period.</td></tr>') +
+    '</tbody><tfoot><tr><th>Total</th><th class="n">' + fmt(X.rent) + '</th><th class="n">' + fmt(X.charges) + '</th><th class="n">' + fmt(X.due) + '</th><th class="n">' + fmt(X.paid) +
+    '</th><th class="n ' + (closing > 0 ? 'owe' : closing < 0 ? 'cr' : '') + '">' + fmt(closing) + '</th><th></th></tr></tfoot></table></div>';
+  h += '<h2 class="sec">Payments, ' + esc(periodName()) + '</h2><div class="wrap"><table class="tb"><thead><tr><th>Date</th><th>Method</th><th>Reference</th><th>Covers</th><th class="n">Amount</th><th>Status</th></tr></thead><tbody>' +
+    (pays.length ? pays.map(function (p) {
+      return '<tr><td>' + dLabel(p.paidOn) + '</td><td>' + methodLabel(p) + '</td><td>' + esc(p.reference || '–') + '</td><td>' + esc(p.covers || '–') +
+        '</td><td class="n">' + fmt(p.amount) + '</td><td>' + esc(statusInfo(p)[0]) + '</td></tr>';
+    }).join('') : '<tr><td colspan="6" class="muted">No payments in this period.</td></tr>') + '</tbody></table></div>';
+  h += '<div class="sign"><div><div class="line"></div><span>Landlord or agent, signature and date</span></div><div><div class="line"></div><span>Tenant, signature and date</span></div></div>';
+  h += '<p class="small muted">Rent is counted up to the as-at date. A payment counts once the landlord posts or approves it. Cash payments show as verified once the tenant confirms them. Printed ' + dLabel(today()) + '.</p>';
+  return '<div class="statement">' + h + '</div>';
+}
+
+function fld(name, label, val, type, req, ph) {
+  return '<label class="fl"><span>' + esc(label) + (req ? ' *' : '') + '</span><input name="' + name + '" type="' + (type || 'text') + '" value="' + esc(val == null ? '' : val) + '"' +
+    (req ? ' required' : '') + (ph ? ' placeholder="' + esc(ph) + '"' : '') + '></label>';
+}
+function ta(name, label) { return '<label class="fl"><span>' + esc(label) + '</span><textarea name="' + name + '"></textarea></label>'; }
+function sel(name, label, opts, val) {
+  return '<label class="fl"><span>' + esc(label) + '</span><select name="' + name + '">' + opts.map(function (o) {
+    return '<option value="' + esc(o[0]) + '"' + (String(o[0]) === String(val) ? ' selected' : '') + '>' + esc(o[1]) + '</option>';
+  }).join('') + '</select></label>';
+}
+function tenancySel(selected) {
+  return sel('tenancyId', 'Tenant and room', data.tenancies.map(function (t) { return [t.id, tenantName(t) + ' · ' + (t.unit || '')]; }), selected);
+}
+
+var FORMS = {
+  landlord: {
+    t: 'Landlord details',
+    b: function () { return fld('name', 'Name or business', data.landlord.name, 'text', 1) + fld('phone', 'Phone', data.landlord.phone, 'tel') + fld('email', 'Email (optional)', data.landlord.email, 'email'); },
+    s: function (f) {
+      if (!T(f.name)) return { error: 'Enter a name.' };
+      Object.assign(data.landlord, { name: T(f.name), phone: T(f.phone), email: T(f.email) }); touch(data.landlord);
+      return { done: 'Landlord details saved' };
+    }
+  },
+  house: {
+    t: 'Add house',
+    b: function () { return fld('name', 'House name', '', 'text', 1) + fld('address', 'Address or area', '') + fld('phone', 'Phone (optional)', '', 'tel'); },
+    s: function (f) {
+      if (!T(f.name)) return { error: 'Enter the house name.' };
+      addRec('houses', { id: uid(), name: T(f.name), address: T(f.address), phone: T(f.phone) });
+      return { done: 'House added' };
+    }
+  },
+  tenant: {
+    t: 'Add tenant',
+    b: function () {
+      if (!data.houses.length) return '<p class="muted">Add a house first.</p>';
+      return fld('name', 'Tenant name', '', 'text', 1) + fld('phone', 'Phone (for WhatsApp)', '', 'tel') + fld('email', 'Email (optional)', '', 'email') +
+        sel('houseId', 'House', data.houses.map(function (h) { return [h.id, h.name]; }), data.houses[0].id) +
+        fld('unit', 'Room or unit', '', 'text', 1, 'e.g. Room 3') + fld('rent', 'Monthly rent (UGX)', '', 'number', 1) +
+        fld('start', 'Rent starts (month)', '', 'month', 1) + fld('trackingFrom', 'Ledger tracked from (month)', '', 'month', 1) +
+        fld('opening', 'Balance brought forward (UGX)', '0', 'number', 0);
+    },
+    s: function (f) {
+      if (!T(f.name)) return { error: 'Enter the tenant name.' };
+      if (!T(f.unit)) return { error: 'Enter the room or unit.' };
+      var rent = money(f.rent);
+      if (!(rent > 0)) return { error: 'Enter the monthly rent.' };
+      if (!validMonth(f.start)) return { error: 'Choose the month the rent starts.' };
+      if (!validMonth(f.trackingFrom)) return { error: 'Choose the month to start the ledger.' };
+      if (f.trackingFrom < f.start) return { error: 'The ledger cannot start before the rent starts.' };
+      var tn = { id: uid(), name: T(f.name), phone: T(f.phone), email: T(f.email) };
+      addRec('tenants', tn);
+      addRec('tenancies', { id: uid(), tenantId: tn.id, houseId: f.houseId, unit: T(f.unit), rent: rent, start: f.start + '-01', end: '', trackingFrom: f.trackingFrom, opening: parseInt(f.opening, 10) || 0 });
+      return { done: 'Tenant added' };
+    }
+  },
+  message: {
+    t: 'New message',
+    b: function (ctx) {
+      var tens = live(data.tenancies);
+      var opts = [['all', 'All tenants (' + tens.length + ')']].concat(tens.map(function (t) { return [t.id, tenantName(t) + ' · ' + (t.unit || 'Room')]; }));
+      return sel('recipient', 'Send to', opts, ctx && ctx.tid ? ctx.tid : 'all') + ta('text', 'Message');
+    },
+    s: function (f) {
+      var text = T(f.text);
+      if (!text) return { error: 'Write the message.' };
+      var tens = live(data.tenancies);
+      var targets = f.recipient === 'all' ? tens : tens.filter(function (t) { return t.id === f.recipient; });
+      if (!targets.length) return { error: 'Add a tenant first, or choose a tenant from the list.' };
+      var group = uid(), aud = f.recipient === 'all' ? 'all' : 'one', at = nowIso();
+      targets.forEach(function (t) {
+        addRec('messages', { id: uid(), to: 'tenant', tenancyId: t.id, text: text, at: at, sent: false, group: group, aud: aud });
+      });
+      return { done: targets.length === 1 ? 'Message saved. Tap WhatsApp or Email to send it.' : 'Message saved for ' + targets.length + ' tenants. Send it to each one.' };
+    }
+  },
+  tmsg: {
+    t: 'Message your landlord',
+    b: function () {
+      var tts = tenantTenancies(currentTenant());
+      return (tts.length > 1 ? sel('tenancyId', 'Room', tts.map(function (t) { return [t.id, t.unit || 'Room']; }), tts[0].id) : '') + ta('text', 'Your message');
+    },
+    s: function (f) {
+      var text = T(f.text);
+      if (!text) return { error: 'Write your message.' };
+      var tts = tenantTenancies(currentTenant());
+      var t = byId(tts, f.tenancyId) || tts[0];
+      if (!t) return { error: 'No rent arrangement is set up for you yet.' };
+      addRec('messages', { id: uid(), to: 'landlord', tenancyId: t.id, text: text, at: nowIso(), sent: false, group: uid(), aud: 'one' });
+      return { done: 'Message saved. Tap WhatsApp or Email to send it.' };
+    }
+  },
+  charge: {
+    t: 'Add charge',
+    b: function () { return fld('month', 'Month', '', 'month', 1) + fld('amount', 'Amount (UGX)', '', 'number', 1) + fld('description', 'What for (e.g. water, repairs)', '', 'text', 1); },
+    s: function (f, ctx) {
+      if (!validMonth(f.month)) return { error: 'Choose the month.' };
+      var a = money(f.amount);
+      if (!(a > 0)) return { error: 'Enter an amount.' };
+      if (!T(f.description)) return { error: 'Say what the charge is for.' };
+      addRec('charges', { id: uid(), tenancyId: ctx.tid, month: f.month, amount: a, description: T(f.description) });
+      return { done: 'Charge added' };
+    }
+  },
+  cash: {
+    t: 'Record cash payment',
+    b: function (ctx) {
+      return tenancySel(ctx.tid || (data.tenancies[0] && data.tenancies[0].id)) + fld('amount', 'Amount received (UGX)', '', 'number', 1) +
+        fld('paidOn', 'Date received', today(), 'date', 1) + fld('covers', 'What it covers', '', 'text', 0, 'e.g. Jan 2027') +
+        fld('reference', 'Receipt number (optional)', '') + ta('note', 'Note (optional)');
+    },
+    s: function (f) {
+      var t = tenancyById(f.tenancyId);
+      if (!t) return { error: 'Choose a tenant.' };
+      var a = money(f.amount);
+      if (!(a > 0)) return { error: 'Enter the amount received.' };
+      if (!validDate(f.paidOn)) return { error: 'Enter a date that is not in the future.' };
+      if (refTaken('cash', T(f.reference))) return { error: 'This receipt number is already recorded.' };
+      addCash(t.id, a, f.paidOn, T(f.covers), T(f.reference), T(f.note));
+      return { done: 'Cash payment posted. The tenant has 7 days to confirm it.' };
+    }
+  },
+  approve: {
+    t: 'Approve mobile money payment',
+    b: function (ctx) {
+      var p = payById(ctx.id) || {};
+      return '<p class="small muted">Check transaction ID ' + esc(p.reference || '–') + ' in your mobile money messages, then approve.</p>' +
+        fld('amount', 'Amount received (UGX)', p.amount, 'number', 1) + fld('paidOn', 'Date received', p.paidOn, 'date', 1);
+    },
+    s: function (f, ctx) {
+      var p = payById(ctx.id);
+      if (!p || p.status !== 'submitted') return { error: 'This payment is no longer waiting.' };
+      var a = money(f.amount);
+      if (!(a > 0)) return { error: 'Enter the amount.' };
+      if (!validDate(f.paidOn)) return { error: 'Enter a date that is not in the future.' };
+      approvePayment(p, a, f.paidOn);
+      return { done: 'Payment approved and posted' };
+    }
+  },
+  reject: {
+    t: 'Reject payment',
+    b: function () { return ta('reason', 'Reason, sent to the tenant') .replace('<textarea', '<textarea required'); },
+    s: function (f, ctx) {
+      var p = payById(ctx.id);
+      if (!p || p.status !== 'submitted') return { error: 'This payment is no longer waiting.' };
+      if (!T(f.reason)) return { error: 'Give a reason.' };
+      rejectPayment(p, T(f.reason));
+      return { done: 'Payment rejected. The tenant has been told.' };
+    }
+  },
+  reverse: {
+    t: 'Reverse payment',
+    b: function () { return '<p class="small muted">Posted payments are never edited. A reversal removes the amount and keeps the record.</p>' + ta('reason', 'Reason').replace('<textarea', '<textarea required'); },
+    s: function (f, ctx) {
+      var p = payById(ctx.id);
+      if (!p || !canReverse(p)) return { error: 'This payment cannot be reversed.' };
+      if (!T(f.reason)) return { error: 'Give a reason.' };
+      reversePayment(p, T(f.reason));
+      return { done: 'Payment reversed' };
+    }
+  },
+  pay: {
+    t: 'Send payment details',
+    b: function () {
+      var tts = tenantTenancies(currentTenant());
+      return (tts.length > 1 ? sel('tenancyId', 'Room', tts.map(function (t) { return [t.id, t.unit || 'Room']; }), tts[0].id) : '') +
+        fld('amount', 'Amount paid (UGX)', '', 'number', 1) + fld('paidOn', 'Date paid', today(), 'date', 1) +
+        fld('reference', 'Transaction ID from the confirmation message', '', 'text', 1) + fld('covers', 'What it covers', '', 'text', 0, 'e.g. Jul 2027') + ta('note', 'Note (optional)');
+    },
+    s: function (f) {
+      var tts = tenantTenancies(currentTenant());
+      var t = byId(tts, f.tenancyId) || tts[0];
+      if (!t) return { error: 'No rent arrangement found for you.' };
+      var a = money(f.amount);
+      if (!(a > 0)) return { error: 'Enter the amount paid.' };
+      if (!validDate(f.paidOn)) return { error: 'Enter a date that is not in the future.' };
+      if (!T(f.reference)) return { error: 'Enter the transaction ID.' };
+      if (refTaken('mobile_money', T(f.reference))) return { error: 'This transaction ID was already sent. Check it, or ask your landlord.' };
+      submitMobile(t.id, a, f.paidOn, T(f.reference), T(f.covers), T(f.note));
+      return { done: 'Sent to your landlord. It counts once they approve it.' };
+    }
+  },
+  contact: {
+    t: 'Tenant contact',
+    b: function (ctx) {
+      var tn = tenantById(ctx.tid) || {};
+      return fld('name', 'Tenant name', tn.name, 'text', 1) + fld('phone', 'Phone (for WhatsApp)', tn.phone, 'tel') + fld('email', 'Email (optional)', tn.email, 'email');
+    },
+    s: function (f, ctx) {
+      var tn = tenantById(ctx.tid);
+      if (!tn) return { error: 'Tenant not found.' };
+      if (!T(f.name)) return { error: 'Enter the tenant name.' };
+      Object.assign(tn, { name: T(f.name), phone: T(f.phone), email: T(f.email) }); touch(tn);
+      return { done: 'Tenant contact saved' };
+    }
+  },
+  dispute: {
+    t: 'Dispute payment',
+    b: function () { return '<p class="small muted">Your landlord will be told. The payment still counts until it is reversed.</p>' + ta('reason', 'What is wrong?').replace('<textarea', '<textarea required'); },
+    s: function (f, ctx) {
+      var p = payById(ctx.id);
+      if (!p || p.status !== 'awaiting_check') return { error: 'This payment is no longer waiting for you.' };
+      if (!T(f.reason)) return { error: 'Say what is wrong.' };
+      disputePayment(p, T(f.reason));
+      return { done: 'Dispute sent to your landlord' };
+    }
+  }
+};
+
+// ---- Sheets (forms) ----
+function openForm(name, ctx) {
+  var F = FORMS[name];
+  if (!F) return;
+  cur = { name: name, ctx: ctx || {} };
+  $('#sheetBox').innerHTML = '<div class="grip"></div><h3>' + esc(F.t) + '</h3><form data-form="' + name + '">' + F.b(cur.ctx) +
+    '<p class="err" id="ferr" role="alert"></p><div class="row end"><button type="button" class="btn" data-act="close">Cancel</button><button type="submit" class="btn primary">Save</button></div></form>';
+  $('#sheet').hidden = false;
+}
+function closeSheet() { cur = null; $('#sheet').hidden = true; $('#sheetBox').innerHTML = ''; }
+
+// ---- Render ----
+function render() {
+  var on = signedIn();
+  if (on) ui.role = session.user.role;
+  var L = ui.role === 'landlord', tabs = on ? tabsFor(ui.role) : [], keys = tabs.map(function (t) { return t[0]; });
+  if (on && keys.indexOf(ui.view) < 0 && ui.view !== 'statement') ui.view = 'home';
+  // The menu bar lists every page. Sync sits at its end, so it can be used from any page.
+  $('#tabs').innerHTML = tabs.map(function (t) {
+    return '<button type="button" data-act="tab" data-tab="' + t[0] + '"' + (t[0] === ui.view ? ' aria-current="page"' : '') + '>' + t[1] + '</button>';
+  }).join('') + (on ? '<button type="button" class="menu-sync" data-act="syncnow">Sync now</button>' : '');
+  var tn = on && !L ? currentTenant() : null;
+  $('#sub').textContent = !on ? 'Sign in' : (L ? (data.landlord.name || 'Set up landlord details') : (tn ? tn.name : 'Tenant view'));
+  $('#app').innerHTML = !on ? renderSignedOut() : (L ? landlordView() : tenantView());
+  $('#notice').hidden = storeOK;
+  $('#notice').textContent = 'This browser cannot save records. Export a backup before you close this page.';
+  $('#syncline').textContent = syncLineText();
+}
+var toastTimer = 0;
+function toast(msg) {
+  var t = $('#toast');
+  t.textContent = msg;
+  t.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { t.hidden = true; }, 2800);
+}
+function commit(msg) { sweep(); save(); render(); if (msg) toast(msg); if (signedIn()) scheduleSync(1500); }
+
+// ---- Backup: a file you can move to another phone or computer ----
+function exportBackup() {
+  var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  var url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url;
+  a.download = 'rent-tracker-backup-' + today() + '.json';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 1500);
+  toast('Backup saved. Check your Downloads folder.');
+}
+function restore(file) {
+  if (!file) return;
+  var r = new FileReader();
+  r.onload = function () {
+    var obj = null;
+    try { obj = JSON.parse(r.result); } catch (e) { obj = null; }
+    if (!obj || !Array.isArray(obj.tenancies) || !Array.isArray(obj.payments)) { toast('That file is not a Rent Tracker backup.'); return; }
+    if (!confirm('Replace the records on this device with this backup?')) return;
+    data = Object.assign(blank(), obj); touchAll();
+    commit('Backup restored');
+  };
+  r.readAsText(file);
+}
+
+// ---- Events ----
+document.addEventListener('click', function (e) {
+  if (e.target.id === 'sheet') return closeSheet();
+  var el = e.target.closest('[data-act]');
+  if (!el) return;
+  var a = el.getAttribute('data-act'), id = el.getAttribute('data-id') || '', tid = el.getAttribute('data-tid') || '';
+  if (a === 'tab') { ui.view = el.getAttribute('data-tab'); render(); window.scrollTo(0, 0); }
+  else if (a === 'open') openForm(el.getAttribute('data-form'), { id: id, tid: tid });
+  else if (a === 'close') closeSheet();
+  else if (a === 'seed') { seedRoom3(); commit('Room 3 records loaded'); }
+  else if (a === 'verify') { var p = payById(id); if (p && p.status === 'awaiting_check') { verifyPayment(p); commit('Confirmed. The landlord has been told.'); } }
+  else if (a === 'delcharge') { if (confirm('Delete this charge?')) { var ch = byId(data.charges, id); if (ch) { ch.deleted = true; touch(ch); } commit('Charge deleted'); } }
+  else if (a === 'statement') { ui.stId = tid; ui.view = 'statement'; render(); window.scrollTo(0, 0); }
+  else if (a === 'print') window.print();
+  else if (a === 'export') exportBackup();
+  else if (a === 'syncnow') { scheduleSync(0); }
+  else if (a === 'signout') signOut();
+  else if (a === 'invite') inviteTenant(tid);
+  else if (a === 'auth-mode') { ui.authMode = el.getAttribute('data-mode'); authNote = ''; render(); }
+  else if (a === 'msg') { var m = byId(data.messages, id); if (m && !m.sent) { m.sent = true; touch(m); save(); } }
+});
+document.addEventListener('change', function (e) {
+  var el = e.target, k = el.getAttribute && el.getAttribute('data-ui');
+  if (!k) return;
+  if (k === 'restore') { restore(el.files[0]); return; }
+  if (k === 'year') setPeriod(+el.value, ui.month);
+  else if (k === 'month') setPeriod(ui.year, +el.value);
+  else if (k === 'asat') { if (!/^\d{4}-\d{2}-\d{2}$/.test(el.value)) return; setPeriod(+el.value.slice(0, 4), 0, el.value); }
+  else if (k === 'tenant') ui.tenantId = el.value;
+  else if (k === 'stid') ui.stId = el.value;
+  render();
+});
+document.addEventListener('submit', function (e) {
+  var form = e.target;
+  if (form.getAttribute && form.getAttribute('data-auth')) { e.preventDefault(); authSubmit(form); return; }
+  var name = form.getAttribute && form.getAttribute('data-form');
+  if (!name) return;
+  e.preventDefault();
+  var F = FORMS[name];
+  if (!F || !cur) return;
+  var f = {};
+  new FormData(form).forEach(function (v, k) { f[k] = String(v); });
+  var r = F.s(f, cur.ctx) || {};
+  if (r.error) { $('#ferr').textContent = r.error; return; }
+  closeSheet();
+  commit(r.done || '');
+});
+
+function init() { stampMissing(data); if (sweep()) save(); else save(); render(); if (signedIn()) scheduleSync(500); }
+init();
+
+})();
+</script>
+</body>
+</html>
